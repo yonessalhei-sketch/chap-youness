@@ -237,3 +237,61 @@ load();
 </script>
 </body>
 </html>
+<script>
+/* ===== وصله: کار کردن روی گیتهاب بدون سرور (رمز + ذخیره) ===== */
+(function(){
+var en=function(s){return String(s).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})};
+var RAMZ='123456';                 /* ← رمز پنل: همین را عوض کنید */
+
+/* ۱) دادههای ذخیرهشده را از خود فایل بخوان */
+try{
+  var box=document.getElementById('siteData');
+  if(box){var j=JSON.parse(box.textContent);
+    D={site:Object.assign({},DEF.site,j.site),menu:Object.assign({},DEF.menu,j.menu),cats:Object.assign({},DEF.cats,j.cats)};
+    render();}
+}catch(e){}
+
+/* ۲) چک رمز بدون اینترنت */
+document.getElementById('gear').onclick=function(){
+  var p=prompt('رمز تنظیمات:');
+  if(p===null)return;
+  if(en(p).replace(/\s/g,'')!==RAMZ)return msg('رمز اشتباه است');
+  openAdm();
+};
+
+/* ۳) دکمهی آپلود → گرفتن لینک */
+pick=function(type,cb){
+  var u=prompt(type==='images'?'لینک عکس را بچسبانید (jpg / png):':'لینک فیلم را بچسبانید (mp4 / یوتیوب / آپارات):');
+  if(u&&u.trim())cb(u.trim());
+};
+
+/* ۴) ذخیره → ساختن و دانلود فایل تازه */
+var origOpen=openAdm;
+openAdm=function(){
+  origOpen();
+  var btn=document.getElementById('save');
+  if(!btn)return;
+  btn.textContent='💾 ذخیره و دانلود فایل جدید';
+  btn.onclick=function(){
+    var W=window.W,pn=document.getElementById('pn');
+    pn.querySelectorAll('[data-s]').forEach(function(i){W.site[i.dataset.s]=i.value.trim()});
+    W.menu.tarhim=document.getElementById('mt').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);
+    W.menu.chap=document.getElementById('mc').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);
+    var root=document.documentElement.cloneNode(true);
+    ['#side','#cats','#tabs','#marq','#pn'].forEach(function(s){var n=root.querySelector(s);if(n)n.innerHTML=''});
+    root.querySelectorAll('.rv.in').forEach(function(e){e.classList.remove('in')});
+    ['#lb','#bg','#adm'].forEach(function(s){var n=root.querySelector(s);if(n)n.classList.remove('on')});
+    var html='<!DOCTYPE html>\n'+root.outerHTML;
+    html=html.replace(/<script type="application\/json" id="siteData">[\s\S]*?<\/script>/,'');
+    html=html.replace('</body>','<script type="application/json" id="siteData">'+JSON.stringify(W).replace(/</g,'\\u003c')+'<\/script>\n</body>');
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    a.download='index.html';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
+    D=W;render();
+    document.getElementById('adm').classList.remove('on');
+    msg('✅ فایل دانلود شد — آن را در گیتهاب جای فایل قبلی بگذارید');
+  };
+};
+})();
+</script>
