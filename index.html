@@ -179,7 +179,7 @@ $('#card').onclick=()=>{navigator.clipboard?.writeText(D.site.card.replace(/\s/g
 /* ---------- تنظیمات ---------- */
 const api=(u,o={})=>fetch(u,{...o,headers:{'x-pass':PASS,...(o.headers||{})}});
 $('#gear').onclick=async()=>{
- if(!PASS){const p=prompt('رمز تنظیمات:');if(!p)return;PASS=p;
+ if(!PASS){const p=prompt('12345678:');if(!p)return;PASS=p;
   const r=await api('/api/login');if(!r.ok){PASS='';return msg('رمز اشتباه است')}}
  openAdm();
 };
